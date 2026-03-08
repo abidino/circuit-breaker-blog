@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: circuit-breaker
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always
+circuit-breaker:
+  # Determines the measurement unit: TIME_BASED (seconds) or COUNT_BASED (request count).
+  sliding-window-type: TIME_BASED
+
+  # The scale of observation: If TIME_BASED, this is 300 seconds (5 min). If COUNT_BASED, this is 300 requests. Defines how much history we look at.
+  sliding-window-size: 300
+
+  # Statistical significance: The circuit won't trip until at least 15 calls have been made. Prevents early, accidental tripping on low traffic.
+  minimum-number-of-calls: 15
+
+  # Sensitivity: If the failure rate crosses this percentage, the state changes to OPEN. 50% is a safe default for most APIs.
+  failure-rate-threshold: 50
+
+  # Latency protection: If 50% of the calls in the window exceed the Slow Call Duration, the circuit trips.
+  slow-call-rate-threshold: 50
+
+  # Performance boundary: Any response taking longer than 2 seconds is flagged as a "slow call."
+  slow-call-duration-threshold-seconds: 2
+
+  # Cool-down phase: Once the circuit is OPEN, it stays in this state for 60 seconds. This gives the external system time to recover.
+  wait-duration-in-open-state-seconds: 60
+
+  # Testing the waters: While HALF-OPEN, the system allows 10 calls to test the health of the integration.
+  permitted-number-of-calls-in-half-open-state: 10
+
+  # Idle handling: If set to 0, the circuit stays in HALF-OPEN indefinitely until traffic arrives, preventing "ghost" state changes when there is no traffic.
+  max-wait-duration-in-half-open-state-seconds: 0
+
